@@ -1,0 +1,539 @@
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: fit-content;
+  font-size: 1.375rem;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+
+.brand svg {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.signInShell {
+  display: grid;
+  min-height: 100svh;
+  grid-template-rows: auto 1fr;
+}
+
+.welcome {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  background: radial-gradient(ellipse at 80% 0%, #065f46, transparent 75%), #022c22;
+  color: #f0fdf4;
+}
+
+.welcome::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: repeating-radial-gradient(
+    ellipse at 100% 120%,
+    transparent 0 22px,
+    rgb(167 243 208 / 16%) 22px 23px,
+    transparent 23px 42px
+  );
+  content: "";
+}
+
+.welcome .brand svg {
+  color: #6ee7b7;
+}
+
+.welcomeTitle {
+  font-weight: 500;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.signInMain {
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  padding: 2rem 1.5rem;
+}
+
+.signInPanel {
+  width: min(100%, 25rem);
+}
+
+.signInPanel > p {
+  margin-top: 0.5rem;
+  color: var(--muted);
+}
+
+.signInForm {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+}
+
+.formError {
+  border: 1px solid var(--expense);
+  border-radius: var(--radius-control);
+  padding: 0.75rem 1rem;
+  color: var(--expense);
+}
+
+.signInSubmit {
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+.authLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.75rem;
+}
+
+.authLinks a,
+.sectionTitle a,
+.backLink,
+.itemList a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.dashboardShell {
+  display: grid;
+  min-height: 100svh;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas: "header" "main" "nav";
+}
+
+.dashboardHeader {
+  grid-area: header;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 0.75rem 1.5rem;
+  border-block-end: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.dashboardMain {
+  grid-area: main;
+  width: min(100%, 66rem);
+  margin-inline: auto;
+  padding: 2rem 1.5rem;
+}
+
+.summary {
+  margin-top: 1.25rem;
+}
+
+.summaryIcon {
+  display: inline-grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  color: var(--primary);
+}
+
+.dashboardNav {
+  grid-area: nav;
+  position: sticky;
+  z-index: 2;
+  inset-block-end: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  border-block-start: 1px solid var(--border);
+  padding: 0.5rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  background: var(--surface);
+}
+
+.dashboardNavLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-height: 44px;
+  padding: 0.375rem 0.25rem;
+  border-radius: var(--radius-control);
+  color: var(--foreground);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-align: center;
+  text-decoration: none;
+}
+
+.dashboardNavLink[aria-current],
+.dashboardNavLink:hover {
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+}
+
+.dashboardNavLink svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+
+.desktopNavLink {
+  display: none;
+}
+
+.navMore {
+  position: relative;
+  min-width: 0;
+}
+
+.navMore summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.navMore summary::-webkit-details-marker {
+  display: none;
+}
+
+.navMoreList {
+  position: absolute;
+  inset-block-end: calc(100% + 0.625rem);
+  inset-inline-end: 0;
+  width: min(14rem, calc(100vw - 1rem));
+  padding: 0.375rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: 0 0.75rem 1.5rem rgb(15 23 42 / 14%);
+}
+
+.navMoreList .dashboardNavLink {
+  flex-direction: row;
+  justify-content: start;
+  gap: 0.75rem;
+  padding-inline: 0.75rem;
+  text-align: start;
+}
+
+.financePage,
+.financeGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.financePage :is(h1, h2, p, a, summary) {
+  overflow-wrap: anywhere;
+}
+
+.panel {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.sectionTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+}
+
+.primaryLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-control);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 500;
+  text-align: center;
+  text-decoration: none;
+}
+
+.financeForm,
+.financeFields,
+.selectField,
+.categoryDetails > div {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.selectField {
+  gap: 0.5rem;
+}
+
+.selectField label {
+  font-weight: 500;
+}
+
+.selectField select {
+  min-height: 44px;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+  appearance: auto;
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+.formButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.notice {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-control);
+}
+
+.notice dl,
+.walletSummary {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.notice dd,
+.walletSummary dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.notice dt,
+.walletSummary dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.categoryList > li + li,
+.itemList > li + li {
+  border-block-start: 1px solid var(--border);
+}
+
+.itemList > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: 0.5rem 0;
+  overflow-wrap: anywhere;
+}
+
+.categoryDetails summary,
+.systemCategory {
+  min-height: 44px;
+  padding: 0.625rem 0.25rem;
+}
+
+.categoryDetails summary {
+  cursor: pointer;
+}
+
+.categoryDetails > div {
+  padding: 0.625rem 0.25rem 1rem;
+}
+
+.balancePanel {
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
+}
+
+.balanceHeadline {
+  font-size: clamp(1.875rem, 5vw, 3rem);
+  font-weight: 650;
+  line-height: 1.15;
+}
+
+.balanceHeadline :global(.text-meta) {
+  display: block;
+  margin-top: 0.5rem;
+}
+
+.periodTotals {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.periodTotals > div {
+  min-width: 0;
+  padding: 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  overflow-wrap: anywhere;
+}
+
+.periodTotals dt {
+  color: var(--muted);
+}
+
+.periodTotals dd,
+.reportTable tfoot td {
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.monthForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.monthForm input {
+  max-width: 100%;
+}
+
+.reportChart {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.chartRow {
+  display: grid;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.chartTrack {
+  height: 0.625rem;
+  border-radius: 0.375rem;
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+}
+
+.chartTrack > div {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+
+.reportTable {
+  width: 100%;
+  border-collapse: collapse;
+  overflow-wrap: anywhere;
+}
+
+.reportTable :is(th, td) {
+  padding: 0.625rem 0.25rem;
+  border-block-end: 1px solid var(--border);
+  text-align: start;
+}
+
+.reportTable :is(th, td):last-child {
+  text-align: end;
+}
+
+.reportTable tbody th {
+  font-weight: 400;
+}
+
+.reportTable a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (min-width: 48rem) {
+  .financeGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .periodTotals {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .chartRow {
+    grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .signInShell {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 1fr;
+  }
+
+  .welcome {
+    align-content: space-between;
+    padding: 3rem clamp(2rem, 6vw, 6rem) clamp(3rem, 10vh, 7rem);
+  }
+
+  .welcomeTitle {
+    max-inline-size: 13ch;
+    font-size: clamp(2.75rem, 5vw, 5.75rem);
+    letter-spacing: -0.06em;
+  }
+
+  .signInMain {
+    align-items: center;
+    padding: 3rem clamp(2rem, 5vw, 5rem);
+  }
+
+  .signInPanel {
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+}
+
+@media (min-width: 64rem) {
+  .dashboardShell {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "header header" "nav main";
+  }
+
+  .dashboardMain {
+    padding: 2.5rem 2rem;
+  }
+
+  .dashboardNav {
+    position: static;
+    grid-auto-flow: row;
+    align-content: start;
+    justify-items: stretch;
+    border-block-start: 0;
+    border-inline-end: 1px solid var(--border);
+    padding: 1rem;
+  }
+
+  .dashboardNavLink {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    padding: 0.5rem 0.875rem;
+    font-size: 0.875rem;
+    text-align: start;
+  }
+
+  .desktopNavLink {
+    display: flex;
+  }
+
+  .navMore {
+    display: none;
+  }
+}

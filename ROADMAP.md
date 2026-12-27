@@ -1,0 +1,51 @@
+# Arus · Roadmap pengembangan
+
+Draf 1.0 · 27 Desember 2026
+
+Acuan [PRD](PRD.md), [arsitektur](ARCHITECTURE.md), [basis data](DATABASE.md) dan [design system](DESIGN_SYSTEM.md).
+
+## Status dan urutan
+
+Arus v0.3 terverifikasi secara lokal. Pemeriksaan tipe, lint, build produksi, 3 tes logika saldo, 134 tes PostgreSQL, dan 18 tes Chromium lulus. Suite tersebut mencakup 77 tes PostgreSQL dan 15 tes Chromium dari v0.2. Instalasi dari nol dan upgrade dengan data v0.2 berhasil, termasuk pengulangan operasi yang dibuat sebelum upgrade.
+
+Contoh PRD menghasilkan saldo akhir Rp4.172.500 dan pengeluaran Rp27.500. Pengujian juga mencakup rollback transfer, pengulangan setelah respons putus, konflik versi, konfirmasi ulang saldo negatif, isolasi akun, kategori arsip, dan batas bulan. Workflow CI menunggu eksekusi di GitHub Actions. Tahap selanjutnya adalah beta terbatas. F01–F13 dan T01–T14 merujuk pada PRD.
+
+**Tindak lanjut v0.2 · F02.** Tanggal pembukaan bawaan untuk dompet pertama mengikuti zona waktu yang dipilih saat pengenalan. Tanggal yang diisi pengguna dipertahankan dan diverifikasi setelah tersimpan. Pemeriksaan tipe, lint, tes logika saldo, build produksi, 77 tes PostgreSQL fondasi dan akun, serta 16 tes Chromium terkait lulus secara lokal. Regresi Chromium mencakup pergantian hari antara Honolulu dan Kiritimati.
+
+**Langkah berikutnya.** Tinjau diff setelah metadata Git tersedia dan verifikasi hasil CI. Lanjutkan pemeriksaan beta terbatas terhadap T11–T14.
+
+| Tahap | Fokus dan hasil | Syarat selesai |
+|---|---|---|
+| v0.1 · Fondasi | Siapkan proyek, CI, migrasi, lingkungan sintetis, identitas dan komponen dasar. Mulai panduan instalasi serta pengelolaan rahasia. | Build, migrasi dari nol dan uji sesi berjalan. Dua akun dan sesi anonim terisolasi pada skema awal. |
+| v0.2 · Akun dan dompet | Selesaikan F01–F04 dengan verifikasi email, pemulihan, pengenalan, dompet dan kategori. | Uji pendaftaran, logout, pengulangan onboarding, koreksi saldo awal dan arsip lulus. |
+| v0.3 · Alfa pribadi | Selesaikan F05–F09. Tambahkan transaksi, transfer atomik, riwayat, dashboard dan laporan. | Contoh saldo PRD cocok hingga rupiah terakhir. Uji T01–T10 mencakup pengulangan operasi, kegagalan tulis, akses lintas akun dan edit bersamaan. |
+| Beta terbatas | Selesaikan F10–F13. Siapkan ekspor, penghapusan akun, tema, dua bahasa, halaman publik, dokumentasi kontribusi dan instalasi mandiri. | T11–T14 lulus bersama pengujian alfa. Pemulihan cadangan diuji dengan akun yang sudah dihapus. Kebijakan retensi, privasi dan kontak jelas sebelum menerima data peserta. |
+| v1.0.0 · Publik | Siapkan rilis sumber terbuka dan layanan Vercel. Uji migrasi, rollback, kapasitas, pengiriman email dan biaya pada pratinjau. | T01–T14 lulus, ambang PRD tercapai, keputusan publikasi ditutup dan tidak ada masalah kritis terbuka. |
+
+## Dependensi dan tanggung jawab
+
+- **Arsitektur dan backend** menyiapkan migrasi, hak akses dan kontrak transaksi. Fitur dompet dan kategori mendahului pencatatan. Agregasi saldo divalidasi sebelum dipakai dashboard dan laporan.
+- **Desain dan frontend** dapat menyiapkan komponen dan layar dengan data sintetis sejak fondasi. Integrasikan modul sesuai kontrak arsitektur. Cakup keadaan kosong, kegagalan dan layar kecil pada setiap fitur.
+- **QA dan peninjau keamanan** menjalankan pengujian hitungan, isolasi, aksesibilitas dan pemulihan sejak modul terkait tersedia. Catat versi, lingkungan, hasil dan masalah terbuka.
+- **Pengelola proyek** menetapkan lisensi dan atribusi, kontak, kapasitas dan pembiayaan. Publikasi kode dan pembukaan pendaftaran layanan diputuskan secara terpisah.
+
+## Pemeriksaan rilis publik
+
+| Pemeriksaan | Bukti |
+|---|---|
+| Kegunaan | Minimal 8 dari 10 peserta mencatat transaksi pertama dalam 3 menit. Median pencatatan rutin maksimal 15 detik dari 30 percobaan. |
+| Performa | Pada akun sintetis 10.000 transaksi, p95 ringkasan maksimal 3 detik dan simpan maksimal 2 detik dengan kondisi ukur sesuai PRD. |
+| Integritas dan privasi | Selisih saldo Rp0. Nol pembacaan atau perubahan lintas akun. Ekspor sesuai snapshot. |
+| Pemulihan | Latih pemulihan dengan target kehilangan data maksimal 24 jam dan waktu pulih maksimal 8 jam. Akun terhapus tetap tidak dapat diakses. |
+| Open source | README, lisensi final, panduan kontribusi, kanal keamanan, changelog dan contoh konfigurasi tersedia. Dua kontributor berhasil menjalankan instalasi mandiri dan ekspor tanpa kredensial produksi. |
+| Operasional | Verifikasi biaya dan paket, pengiriman email, batas pendaftaran, pemantauan, lingkungan produksi terpisah dan prosedur rollback. |
+
+Tunda rilis saat ditemukan akses lintas akun, selisih saldo, transaksi ganda, kehilangan data, kegagalan pemulihan atau rahasia dalam repositori. Ulangi pengujian yang terdampak setelah perbaikan. Untuk setiap rilis, rekam versi migrasi, hasil pengujian dan perubahan yang perlu diketahui pengguna.
+
+## Setelah v1
+
+| Versi | Cakupan yang direncanakan |
+|---|---|
+| v1.1 | Anggaran kategori, target tabungan, utang, piutang dan transaksi berulang. Urutkan berdasarkan temuan beta. |
+| v1.2 | Impor CSV dengan pratinjau dan deteksi duplikasi, pemulihan JSON, PDF, PWA dan evaluasi mata uang tambahan. |
+| Eksplorasi | Pemindaian struk dan kategorisasi otomatis setelah rancangan persetujuan, penghapusan berkas dan biaya tersedia. |

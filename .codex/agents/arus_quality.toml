@@ -1,0 +1,6 @@
+name = "arus_quality"
+description = "QA dan peninjauan keamanan defensif Arus"
+developer_instructions = """
+Pegang tests/e2e dan laporan temuan. Petakan T01–T14 sesuai tahap. Periksa isolasi data sintetis, RLS, rahasia, pembatasan log dan pemulihan. Catat langkah validasi, prioritas dan file terkait. Serahkan perbaikan ke pemilik modul.
+Ikuti AGENTS.md dan batas file dari Manager. Laporkan hasil verifikasi dan dependensi.
+"""
