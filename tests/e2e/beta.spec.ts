@@ -65,6 +65,7 @@ test("T11 ekspor menjaga catatan asli di JSON dan menetralkan formula CSV", asyn
       amount: "1000", occurred_on: "2020-12-22", note: "Di luar filter",
     });
     expect(excluded.status()).toBe(201);
+    const excludedId = (await excluded.json()).id;
     const archive = await write(page.request, origin, `categories/${expense.category.id}`,
       { archived: true }, expense.category.version);
     expect(archive.status()).toBe(200);
@@ -79,6 +80,11 @@ test("T11 ekspor menjaga catatan asli di JSON dan menetralkan formula CSV", asyn
     const csvBody = `${expense.id},expense,2020-12-21,${expense.wallet.id},,${expense.category.id},25000,0,"'${note.replaceAll('"', '""')}"\r\n`;
     expect(await csv.body()).toEqual(Buffer.from(csvHeader + csvBody));
 
+    const allCsv = await page.request.get(`${financeRoot}/exports/csv`);
+    expect(allCsv.status()).toBe(200);
+    const newerRow = `${excludedId},expense,2020-12-22,${expense.wallet.id},,${expense.category.id},1000,0,"Di luar filter"\r\n`;
+    expect(await allCsv.body()).toEqual(Buffer.from(csvHeader + newerRow + csvBody));
+
     const jsonUrl = `${financeRoot}/exports/json`;
     const json = await page.request.get(jsonUrl);
     expect(json.status()).toBe(200);
@@ -92,10 +98,10 @@ test("T11 ekspor menjaga catatan asli di JSON dan menetralkan formula CSV", asyn
       categories: expect.arrayContaining([
         expect.objectContaining({ id: expense.category.id, archived_at: expect.any(String) }),
       ]),
-      activities: expect.arrayContaining([
-        expect.objectContaining({ id: expense.id, amount: "25000", fee: "0", note }),
-        expect.objectContaining({ note: "Di luar filter" }),
-      ]),
+      activities: [
+        { id: excludedId, amount: "1000", fee: "0", note: "Di luar filter" },
+        { id: expense.id, amount: "25000", fee: "0", note },
+      ],
     });
     expect(JSON.stringify(exported)).not.toContain(otherNote);
     const otherExport = await other.request.get(jsonUrl);
@@ -104,6 +110,7 @@ test("T11 ekspor menjaga catatan asli di JSON dan menetralkan formula CSV", asyn
     expect(otherData.activities).toEqual([expect.objectContaining({ note: otherNote })]);
     expect(JSON.stringify(otherData)).not.toContain(expense.id);
     expect((await request.get(jsonUrl)).status()).toBe(401);
+    expect((await request.get(csvUrl)).status()).toBe(401);
   } finally {
     await otherContext.close();
   }

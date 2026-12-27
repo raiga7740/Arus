@@ -12,7 +12,9 @@ Contoh PRD menghasilkan saldo akhir Rp4.172.500 dan pengeluaran Rp27.500. Penguj
 
 **Tindak lanjut v0.2 · F02.** Tanggal pembukaan bawaan untuk dompet pertama mengikuti zona waktu yang dipilih saat pengenalan. Tanggal yang diisi pengguna dipertahankan dan diverifikasi setelah tersimpan. Pemeriksaan tipe, lint, tes logika saldo, build produksi, 77 tes PostgreSQL fondasi dan akun, serta 16 tes Chromium terkait lulus secara lokal. Regresi Chromium mencakup pergantian hari antara Honolulu dan Kiritimati.
 
-**Langkah berikutnya.** Tinjau diff setelah metadata Git tersedia dan verifikasi hasil CI. Lanjutkan pemeriksaan beta terbatas terhadap T11–T14.
+**Beta terbatas · T11 lulus lokal.** Pada build produksi dengan Supabase terisolasi, 12 tes pgTAP ekspor dan 1 skenario Chromium lulus. CSV memuat dua transaksi tanpa filter dan satu dengan filter. Koma, kutip dan baris baru tetap dalam satu sel. CSV menetralkan awalan `=` dengan apostrof dan JSON mempertahankan teks asli. Pengujian juga mencakup isolasi dua akun dan penolakan akses anonim.
+
+**Langkah berikutnya.** Uji pemulihan cadangan setelah penghapusan akun (T12), alur utama HP dan keyboard dalam dua bahasa dan dua tema (T13), serta konsistensi instalasi mandiri setelah mulai ulang (T14). Verifikasi hasil CI bersama regresi alfa.
 
 | Tahap | Fokus dan hasil | Syarat selesai |
 |---|---|---|
