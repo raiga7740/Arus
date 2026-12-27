@@ -35,7 +35,22 @@ Tautan Guide semula selebar 43 px. Ukuran sasaran tautan diperbaiki dan halaman 
 
 **Belum diuji** di perangkat fisik, Safari, Firefox, pembaca layar dan pembesaran teks 200%. Audit kontras menyeluruh serta pengulangan pendaftaran, verifikasi email dan pemulihan di seluruh 12 kombinasi masih tertunda.
 
-**Langkah berikutnya.** Uji konsistensi instalasi mandiri setelah mulai ulang (T14) dan verifikasi hasil CI di GitHub Actions.
+**Beta terbatas · T14 lulus lokal pada 27 Desember 2026.** Salinan baru dari commit `4241af0` memakai Node.js 26.15.1, Next.js 16.5.3 dan Supabase CLI 3.8.0 dengan runtime native serta PostgreSQL 17 terisolasi. Instalasi `npm ci`, tujuh migrasi hingga `20261227000600`, pemeriksaan tipe, lint, tiga tes domain dan build produksi lulus. Dua akun sintetis didaftarkan lewat Arus dan diverifikasi melalui Supabase Auth dengan Mailpit lokal.
+
+Setiap akun memindahkan dana dari Bank ke Tunai yang semula bersaldo nol. Hasil berikut sama sebelum dan sesudah mulai ulang.
+
+| Akun | Bank awal | Transfer | Biaya | Bank akhir | Tunai akhir | Total akhir | Riwayat |
+|---|---:|---:|---:|---:|---:|---:|---|
+| A | Rp1.000.000 | Rp500.000 | Rp2.500 | Rp497.500 | Rp500.000 | Rp997.500 | 1 transfer |
+| B | Rp300.000 | Rp75.000 | Rp1.000 | Rp224.000 | Rp75.000 | Rp299.000 | 1 transfer |
+
+Server Next.js dan stack Supabase dihentikan. Port aplikasi, API dan PostgreSQL terkonfirmasi tertutup. Perintah `supabase stop` dan `supabase start` mempertahankan ID stack, alamat layanan dan direktori data tanpa reset. Setelah `npm run start` dijalankan kembali, kedua akun berhasil masuk dengan sesi Chromium baru. Profil, beranda, dompet, riwayat, detail transfer dan laporan bulanan identik. Laporan tiap akun menghitung biaya sekali. Keempat unduhan identik hingga tiap byte (A 2.036 byte JSON dan 232 byte CSV, B 2.033 byte JSON dan 231 byte CSV).
+
+Kebijakan akses berdasarkan pemilik (RLS) diuji dua arah sebelum dan sesudah mulai ulang. Permintaan detail transfer akun lain menghasilkan HTTP 404, filter CSV untuk dompet akun lain hanya menghasilkan baris judul, dan ekspor JSON anonim menghasilkan HTTP 401. Seluruh 181 tes PostgreSQL lulus setelah mulai ulang. Worker penghapusan dijalankan manual sebelum dan sesudah mulai ulang dengan antrean kosong.
+
+**Belum dijalankan pada sesi T14.** Instalasi mandiri oleh dua kontributor, pengujian runtime Docker, pengiriman email eksternal, penjadwalan worker, pengulangan lengkap T11–T13 dan GitHub Actions. Skenario Playwright T14 dijalankan dari salinan uji sementara.
+
+**Langkah berikutnya.** Jalankan regresi alfa dan beta bersama di CI. Selesaikan pemeriksaan T13 yang tertunda dan tetapkan retensi, privasi serta kontak pengelola sebelum menerima data peserta.
 
 | Tahap | Fokus dan hasil | Syarat selesai |
 |---|---|---|
