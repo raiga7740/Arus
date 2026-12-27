@@ -14,7 +14,14 @@ Contoh PRD menghasilkan saldo akhir Rp4.172.500 dan pengeluaran Rp27.500. Penguj
 
 **Beta terbatas · T11 lulus lokal.** Pada build produksi dengan Supabase terisolasi, 12 tes pgTAP ekspor dan 1 skenario Chromium lulus. CSV memuat dua transaksi tanpa filter dan satu dengan filter. Koma, kutip dan baris baru tetap dalam satu sel. CSV menetralkan awalan `=` dengan apostrof dan JSON mempertahankan teks asli. Pengujian juga mencakup isolasi dua akun dan penolakan akses anonim.
 
-**Langkah berikutnya.** Uji pemulihan cadangan setelah penghapusan akun (T12), alur utama HP dan keyboard dalam dua bahasa dan dua tema (T13), serta konsistensi instalasi mandiri setelah mulai ulang (T14). Verifikasi hasil CI bersama regresi alfa.
+**Beta terbatas · T12 lulus lokal pada 27 Desember 2026.** Uji awal gagal saat peran penghapusan memperbarui status profil. Migrasi `20261227000600` memberi `arus_deletion_worker` izin menjalankan fungsi pemeriksaan zona waktu profil. Setelah perbaikan, 181 tes PostgreSQL termasuk 35 tes penghapusan, skenario Chromium penghapusan, pemeriksaan tipe, lint, tes domain dan build produksi lulus.
+
+Pada Supabase lokal terisolasi, cadangan fisik PostgreSQL 17 dibuat pukul 20.10.06 WIB saat server berhenti. Kedua akun sintetis memiliki satu transaksi. Setelah penghapusan A lewat API mencapai `done`, pemulihan cadangan di karantina mengembalikan identitas dan transaksi A. Perintah `node scripts/process-deletions.mjs --restore` menerapkan satu penanda dari ledger terpisah. Pengulangan menerapkan nol penanda. Pemulihan hingga verifikasi berlangsung sekitar 5 detik (20.10.25–20.10.30 WIB).
+
+- **Akun A** gagal masuk kembali. Token lama ditolak dan cookie lama menghasilkan HTTP 401 untuk profil, dompet, aktivitas dan ekspor JSON. Pemeriksaan SQL menemukan nol identitas Auth, profil, dompet, kategori, aktivitas dan operasi milik A.
+- **Akun B** berhasil masuk kembali. Profil, dompet, kategori, riwayat, beranda, ekspor JSON dan CSV identik dengan data sebelum pencadangan. Saldo tetap Rp75.000 dari saldo awal Rp100.000 dan satu pengeluaran Rp25.000.
+
+**Langkah berikutnya.** Uji alur utama HP dan keyboard dalam dua bahasa dan dua tema (T13), serta konsistensi instalasi mandiri setelah mulai ulang (T14). Verifikasi hasil CI bersama regresi alfa.
 
 | Tahap | Fokus dan hasil | Syarat selesai |
 |---|---|---|
