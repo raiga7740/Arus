@@ -15,9 +15,9 @@ export function PublicLinks({ locale, path, signedIn = false }: {
   return (
     <footer className="mt-6 grid gap-3 border-t border-border pt-4">
       <nav aria-label={copy.label} className="flex flex-wrap gap-x-4">
-        <Link className="inline-flex min-h-[44px] items-center" href="/tentang" aria-current={path === "/tentang" ? "page" : undefined}>{copy.about}</Link>
-        <Link className="inline-flex min-h-[44px] items-center" href="/privasi" aria-current={path === "/privasi" ? "page" : undefined}>{copy.privacy}</Link>
-        <Link className="inline-flex min-h-[44px] items-center" href="/panduan" aria-current={path === "/panduan" ? "page" : undefined}>{copy.guide}</Link>
+        <Link className="inline-flex min-h-[44px] min-w-[44px] items-center" href="/tentang" aria-current={path === "/tentang" ? "page" : undefined}>{copy.about}</Link>
+        <Link className="inline-flex min-h-[44px] min-w-[44px] items-center" href="/privasi" aria-current={path === "/privasi" ? "page" : undefined}>{copy.privacy}</Link>
+        <Link className="inline-flex min-h-[44px] min-w-[44px] items-center" href="/panduan" aria-current={path === "/panduan" ? "page" : undefined}>{copy.guide}</Link>
       </nav>
       {!signedIn && (
         <form action={setPublicLocale} aria-label={copy.language} className="flex flex-wrap gap-2">

@@ -93,7 +93,8 @@ export const test = base.extend<{ createTestUser: () => Promise<TestUser> }>({
     } finally {
       // Soft deletion preserves the profile foreign key until the local database is reset.
       const results = await Promise.allSettled(userIds.map((id) => admin.auth.admin.deleteUser(id, true)));
-      if (results.some((result) => result.status === "rejected" || result.value.error)) {
+      if (results.some((result) => result.status === "rejected" ||
+          (result.value.error && result.value.error.code !== "user_not_found"))) {
         throw new Error("Gagal membersihkan akun sintetis pada Supabase lokal.");
       }
     }

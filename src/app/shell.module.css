@@ -231,6 +231,13 @@
   align-items: start;
 }
 
+.financePage a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+
 .financePage :is(h1, h2, p, a, summary) {
   overflow-wrap: anywhere;
 }

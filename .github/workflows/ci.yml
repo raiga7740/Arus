@@ -92,6 +92,8 @@ jobs:
           mailpit_url="$(jq -er '.MAILPIT_URL // "http://127.0.0.1:54324"' <<< "$status")"
           echo "::add-mask::$secret_key"
           export ARUS_TEST_SUPABASE_SECRET_KEY="$secret_key"
+          export ARUS_SUPABASE_SECRET_KEY="$secret_key"
+          export ARUS_DELETION_LEDGER_DIR="$(mktemp -d)"
           export ARUS_TEST_MAILPIT_URL="$mailpit_url"
           npm run test:e2e
       - name: Stop local Supabase

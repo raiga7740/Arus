@@ -14,8 +14,8 @@ export default async function AccountDeletionPage() {
       <section className={styles.panel}>
         <p>{en ? "Submitting the request blocks access to your account. Arus then removes your active profile, wallets, categories, transactions and sign-in identity." :
           "Mengirim permintaan akan memblokir akses akun. Arus kemudian menghapus profil aktif, dompet, kategori, transaksi, dan identitas masuk Anda."}</p>
-        <p>{en ? "Save a copy of your data first. You will receive a code to check the progress after signing out." :
-          "Simpan salinan data terlebih dahulu. Anda akan menerima kode untuk memeriksa progres setelah keluar."}</p>
+        <p>{en ? "Save a copy of your data first. After signing out, you can check progress in this browser for seven days." :
+          "Simpan salinan data terlebih dahulu. Setelah keluar, Anda dapat memeriksa status di peramban ini selama tujuh hari."}</p>
         <a href="/api/v1/exports/json">{en ? "Download my data (JSON)" : "Unduh data saya (JSON)"}</a>
         {isDeletionConfigured() ? <DeletionForm /> : (
           <p>{en ? "Account deletion is unavailable on this installation." : "Penghapusan akun belum tersedia pada instalasi ini."}</p>

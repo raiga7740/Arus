@@ -21,7 +21,21 @@ Pada Supabase lokal terisolasi, cadangan fisik PostgreSQL 17 dibuat pukul 20.10.
 - **Akun A** gagal masuk kembali. Token lama ditolak dan cookie lama menghasilkan HTTP 401 untuk profil, dompet, aktivitas dan ekspor JSON. Pemeriksaan SQL menemukan nol identitas Auth, profil, dompet, kategori, aktivitas dan operasi milik A.
 - **Akun B** berhasil masuk kembali. Profil, dompet, kategori, riwayat, beranda, ekspor JSON dan CSV identik dengan data sebelum pencadangan. Saldo tetap Rp75.000 dari saldo awal Rp100.000 dan satu pengeluaran Rp25.000.
 
-**Langkah berikutnya.** Uji alur utama HP dan keyboard dalam dua bahasa dan dua tema (T13), serta konsistensi instalasi mandiri setelah mulai ulang (T14). Verifikasi hasil CI bersama regresi alfa.
+**Beta terbatas · T13 lulus di Chromium lokal pada 27 Desember 2026.** Playwright 1.66.1 menjalankan build produksi dengan Supabase terisolasi dan akun sintetis. Seluruh 12 kombinasi lulus dalam 41,6 detik. Setiap ukuran diuji dalam bahasa Indonesia dan Inggris dengan tema terang dan gelap.
+
+| Tampilan | Interaksi | Lulus |
+|---|---|---|
+| HP 360 × 900 px | Emulasi sentuh | 4/4 |
+| Tablet 768 × 900 px | Emulasi sentuh | 4/4 |
+| Desktop 1440 × 900 px | Keyboard, termasuk Tab, Enter, tombol panah dan pemeriksaan fokus | 4/4 |
+
+Alur mencakup masuk, pengaturan, pengenalan, penambahan dompet dan kategori, pemasukan, pengeluaran, transfer berbiaya, beranda, laporan bulan berjalan, penelusuran kategori, riwayat, edit dan hapus transfer, unduhan CSV dan JSON, autentikasi ulang serta penghapusan akun sampai status selesai. Akun baru memakai bahasa Indonesia setelah masuk. Pengujian Inggris memilih kembali bahasa Inggris di pengaturan.
+
+Tautan Guide semula selebar 43 px. Ukuran sasaran tautan diperbaiki dan halaman status penghapusan yang sebelumnya belum tersedia ditambahkan. Pada layar yang diperiksa, kontrol yang terlihat memiliki label dan ukuran minimal 44 × 44 px. Pemeriksaan otomatis tidak menemukan luapan horizontal atau teks tombol terpotong. Sebanyak 22 tes Chromium lain lulus dalam 23,1 detik, termasuk pendaftaran dan pemulihan lewat email lokal. Pemeriksaan tipe, lint, tes domain dan build juga lulus.
+
+**Belum diuji** di perangkat fisik, Safari, Firefox, pembaca layar dan pembesaran teks 200%. Audit kontras menyeluruh serta pengulangan pendaftaran, verifikasi email dan pemulihan di seluruh 12 kombinasi masih tertunda.
+
+**Langkah berikutnya.** Uji konsistensi instalasi mandiri setelah mulai ulang (T14) dan verifikasi hasil CI di GitHub Actions.
 
 | Tahap | Fokus dan hasil | Syarat selesai |
 |---|---|---|
