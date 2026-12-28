@@ -81,7 +81,7 @@ jobs:
             printf 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=%s\n' "$publishable_key"
           } >> "$GITHUB_ENV"
       - run: npm run build
-      - run: npm exec -- playwright install --with-deps chromium
+      - run: npm exec -- playwright install --with-deps chromium firefox
       - name: Test local sessions and Auth email with synthetic accounts
         env:
           ARUS_ENABLE_SIGNUP: "true"
@@ -95,7 +95,7 @@ jobs:
           export ARUS_SUPABASE_SECRET_KEY="$secret_key"
           export ARUS_DELETION_LEDGER_DIR="$(mktemp -d)"
           export ARUS_TEST_MAILPIT_URL="$mailpit_url"
-          npm run test:e2e
+          ARUS_T13_EXTENDED=true npm run test:e2e
           state_dir="$(mktemp -d /tmp/arus-t14.XXXXXXXX)"
           export ARUS_T14_STATE_FILE="$state_dir/accounts.json"
           trap 'rm -f -- "$ARUS_T14_STATE_FILE"' EXIT

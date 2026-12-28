@@ -78,6 +78,14 @@ Gunakan proyek dan kredensial terpisah untuk pengembangan, pratinjau, dan produk
 
 Gunakan stack Supabase khusus uji dengan Mailpit, pendaftaran aktif, kunci admin lokal untuk aplikasi dan fixture (`ARUS_SUPABASE_SECRET_KEY` dan `ARUS_TEST_SUPABASE_SECRET_KEY` dapat memakai nilai lokal yang sama), serta `ARUS_DELETION_LEDGER_DIR` privat di luar repositori. Tes membuat akun sintetis dan menjalankan penghapusan. Hentikan server aplikasi lama agar Playwright dapat memulai build produksi sendiri.
 
+```bash
+npm exec -- playwright install chromium firefox
+npm run build
+CI=true ARUS_T13_EXTENDED=true npm run test:e2e
+```
+
+Tanpa `ARUS_T13_EXTENDED`, Playwright menjalankan regresi Chromium termasuk T13 dan halaman publik. Opsi tambahan mengulang matriks autentikasi dan keuangan di Firefox dan Chromium dengan ukuran teks akar 200%. Firefox memakai viewport sentuh tanpa emulasi perangkat seluler. Gunakan satu worker pada mesin dengan memori terbatas.
+
 Untuk T14, jalankan kedua fase di mesin Linux yang sama dari direktori proyek khusus uji. Ekspor variabel aplikasi dan tes ke shell agar Playwright dapat membacanya. Simpan berkas sementara di direktori privat karena memuat kredensial sintetis dan ekspor. Contoh berikut memakai Supabase lokal dengan Docker. Pertahankan URL, kunci dan konfigurasi stack. Hindari reset dan opsi `--no-backup` di antara fase.
 
 ```bash

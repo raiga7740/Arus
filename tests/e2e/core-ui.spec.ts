@@ -25,9 +25,16 @@ function controls(page: Page, touch: boolean) {
   async function reach(target: Locator) {
     await expect(target).toBeVisible();
     if (touch) return target.tap();
+    // A submitted form can disappear while focused. Some engines then
+    // resume Tab at the last link even after focus returns to the body.
+    const backwards = await target.evaluate((node) =>
+      Boolean(node.compareDocumentPosition(document.activeElement ?? document.body) &
+        Node.DOCUMENT_POSITION_FOLLOWING),
+    );
     for (let i = 0; i < 60; i++) {
       if (await target.evaluate((node) => node === document.activeElement)) break;
-      await page.keyboard.press("Tab");
+      const reverse = i < 30 ? backwards : !backwards;
+      await page.keyboard.press(reverse ? "Shift+Tab" : "Tab");
     }
     await expect(target).toBeFocused();
     await expect(target).toHaveCSS("outline-style", "solid");
@@ -63,7 +70,13 @@ function controls(page: Page, touch: boolean) {
 for (const width of [360, 768, 1440]) {
   const touch = width < 1024;
   test.describe(`T13 ${width}px`, () => {
-    test.use({ viewport: { width, height: 900 }, hasTouch: touch, isMobile: touch });
+    test.use({
+      viewport: { width, height: 900 },
+      hasTouch: touch,
+      isMobile: async ({ browserName }, runFixture) => {
+        await runFixture(touch && browserName !== "firefox");
+      },
+    });
     for (const locale of ["id", "en"]) {
       for (const theme of ["light", "dark"] as const) {
         test(`${locale} ${theme}`, async ({ page, createTestUser }) => {
@@ -90,6 +103,9 @@ for (const width of [360, 768, 1440]) {
 
           await page.emulateMedia({ colorScheme: theme });
           await page.goto("/");
+          if (test.info().project.name === "chromium-200") {
+            await expect(page.locator("html")).toHaveCSS("font-size", "32px");
+          }
           if (en) await activate(button("English"));
           await expect(page.locator("html")).toHaveAttribute("lang", locale);
           await checkLayout(page);
@@ -114,7 +130,8 @@ for (const width of [360, 768, 1440]) {
           await type(field("wallet-name"), "Bank");
           await type(field("wallet-opening-balance"), "100000");
           await activate(button(en ? "Finish setup" : "Selesaikan pengenalan"));
-          await expect(link(en ? "Go to home" : "Buka beranda")).toBeVisible();
+          await activate(link(en ? "Go to home" : "Buka beranda"));
+          await expect(page).toHaveURL(/\/app$/);
           await navigate(en ? "Wallets" : "Dompet", true);
           await expect(link("Bank")).toBeVisible();
           await checkLayout(page);

@@ -69,6 +69,18 @@ function localAdminClient() {
 }
 
 export const test = base.extend<{ createTestUser: () => Promise<TestUser> }>({
+  page: async ({ page }, runFixture, testInfo) => {
+    if (testInfo.project.name === "chromium-200") {
+      await page.addInitScript(() => {
+        document.addEventListener("DOMContentLoaded", () => {
+          const style = document.createElement("style");
+          style.textContent = "html { font-size: 200% !important; }";
+          document.head.append(style);
+        });
+      });
+    }
+    await runFixture(page);
+  },
   createTestUser: async ({}, runFixture) => {
     const admin = localAdminClient();
     const userIds: string[] = [];
