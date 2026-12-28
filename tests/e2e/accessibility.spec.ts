@@ -41,3 +41,21 @@ for (const colorScheme of ["light", "dark"] as const) {
     }
   });
 }
+
+test("kolom masuk wajib diisi dan baru ditandai kosong setelah pengiriman", async ({ page }) => {
+  await page.goto("/");
+  const email = page.locator("#email");
+  const password = page.locator("#password");
+  for (const field of [email, password]) {
+    await expect(field).toHaveAttribute("aria-required", "true");
+    await expect(field).toHaveJSProperty("willValidate", true);
+    expect(await field.evaluate((el: HTMLInputElement) => el.validity.valid)).toBe(true);
+  }
+  await password.press("Enter");
+  await expect(email).toBeFocused();
+  await expect(email).toHaveJSProperty("required", true);
+  await email.fill("user@example.test");
+  await page.getByRole("button", { name: "Masuk", exact: true }).click();
+  await expect(password).toBeFocused();
+  await expect(password).toHaveJSProperty("required", true);
+});

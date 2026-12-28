@@ -5,6 +5,7 @@ type InputProps = ComponentPropsWithoutRef<"input"> & {
   label: string;
   hint?: string;
   error?: string;
+  requiredOnSubmit?: boolean;
 };
 
 export function Input({
@@ -13,6 +14,7 @@ export function Input({
   hint,
   error,
   className,
+  requiredOnSubmit,
   "aria-describedby": describedBy,
   "aria-invalid": invalid,
   ...props
@@ -27,6 +29,8 @@ export function Input({
       <input
         {...props}
         id={id}
+        aria-required={requiredOnSubmit || props["aria-required"]}
+        data-required-on-submit={requiredOnSubmit || undefined}
         aria-describedby={description || undefined}
         aria-invalid={error ? true : invalid}
         className={[

@@ -1,5 +1,7 @@
 "use client";
 
+import { deferRequired } from "@/components/auth-form";
+
 import { useActionState } from "react";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
@@ -31,7 +33,7 @@ export function DeletionForm() {
   const token = en ? "DELETE" : "HAPUS";
   const [error, action, pending] = useActionState(submitAccountDeletion, null);
   return (
-    <form action={action} className={styles.financeForm} aria-label={en ? "Confirm account deletion" : "Konfirmasi penghapusan akun"}>
+    <form ref={deferRequired} action={action} className={styles.financeForm} aria-label={en ? "Confirm account deletion" : "Konfirmasi penghapusan akun"}>
       <fieldset className={styles.financeFields} disabled={pending}>
         <Input id="delete-password" name="password" label={en ? "Current password" : "Kata sandi saat ini"}
           type="password" autoComplete="current-password" required />

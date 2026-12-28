@@ -2,7 +2,8 @@
 
 import { localizedFieldErrors, localizedFormError, privateTranslator } from "@/i18n/private-messages";
 import { useLocale } from "@/i18n/locale-context";
-import { createContext, startTransition, useActionState, useContext, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { deferRequired } from "@/components/auth-form";
+import { useCallback, createContext, startTransition, useActionState, useContext, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import type { FinanceFormState } from "@/server/finance/actions";
 import styles from "../../shell.module.css";
@@ -57,6 +58,14 @@ export function FinanceFormClient({
   const locale = useLocale();
   const t = privateTranslator(locale);
   const form = useRef<HTMLFormElement>(null);
+  const attachForm = useCallback((element: HTMLFormElement | null) => {
+    form.current = element;
+    const cleanup = deferRequired(element);
+    return () => {
+      cleanup?.();
+      form.current = null;
+    };
+  }, []);
   const lastSubmission = useRef<Submission | null>(null);
   const unresolvedPayload = useRef<FormData | null>(null);
   const savedVersion = useRef<string | null>(null);
@@ -135,6 +144,7 @@ export function FinanceFormClient({
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
+    if (event.defaultPrevented) return;
     // Dispatch explicitly so an unsuccessful request keeps the form's current values.
     event.preventDefault();
     if (pending || unresolvedPayload.current) return;
@@ -151,7 +161,7 @@ export function FinanceFormClient({
 
   return (
     <form
-      ref={form}
+      ref={attachForm}
       action={dispatch}
       onSubmit={submit}
       onChange={onEdit}

@@ -121,6 +121,9 @@ for (const width of [360, 768, 1440]) {
           await type(field("wallet-name"), "Tunai");
           await activate(button(en ? "Add wallet" : "Tambah dompet"));
           await expect(link("Tunai")).toBeVisible();
+          await expect(field("wallet-name")).toHaveAttribute("aria-required", "true");
+          await expect(field("wallet-name")).toHaveValue("");
+          expect(await field("wallet-name").evaluate((el: HTMLInputElement) => el.validity.valid)).toBe(true);
           await navigate(en ? "Categories" : "Kategori", true);
           await type(field("category-name"), "Belanja rutin");
           await activate(button(en ? "Add category" : "Tambah kategori"));

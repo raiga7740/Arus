@@ -6,6 +6,7 @@ import { messages } from "@/i18n/messages";
 import type { AuthFormState } from "@/server/auth/account-actions";
 import { Button } from "./button";
 import { Input } from "./input";
+import { AuthForm } from "@/components/auth-form";
 
 type AccountFormProps = {
   action: (state: AuthFormState, formData: FormData) => Promise<AuthFormState>;
@@ -33,7 +34,7 @@ export function AccountForm({ action, kind, tokenHash }: AccountFormProps) {
         )}
       </div>
       {!state.success && (
-        <form
+        <AuthForm
           action={submit}
           className="grid gap-4"
           aria-busy={pending}
@@ -50,7 +51,7 @@ export function AccountForm({ action, kind, tokenHash }: AccountFormProps) {
               autoCapitalize="none"
               spellCheck={false}
               maxLength={254}
-              required
+              requiredOnSubmit
               value={email}
               onChange={(event) => setEmail(event.target.value)}
             />
@@ -66,7 +67,7 @@ export function AccountForm({ action, kind, tokenHash }: AccountFormProps) {
                 hint={text.auth.passwordHint}
                 minLength={12}
                 maxLength={72}
-                required
+                requiredOnSubmit
               />
               <Input
                 id="account-password-confirmation"
@@ -76,14 +77,14 @@ export function AccountForm({ action, kind, tokenHash }: AccountFormProps) {
                 label={text.auth.passwordConfirmation}
                 minLength={12}
                 maxLength={72}
-                required
+                requiredOnSubmit
               />
             </>
           )}
           <Button type="submit" disabled={pending} className="justify-self-start">
             {pending ? copy.pending : copy.submit}
           </Button>
-        </form>
+        </AuthForm>
       )}
     </>
   );

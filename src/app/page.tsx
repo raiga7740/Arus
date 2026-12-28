@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Input } from "@/components/input";
+import { AuthForm } from "@/components/auth-form";
 import { PublicLinks } from "@/components/public-links";
 import { messages } from "@/i18n/messages";
 import { getRequestPreferences } from "@/i18n/preferences";
@@ -37,7 +38,7 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
           {status === "password-reset" && (
             <p role="status">{text.passwordUpdated}</p>
           )}
-          <form
+          <AuthForm
             action={signIn}
             className={styles.signInForm}
             aria-describedby={showError ? "sign-in-error" : undefined}
@@ -56,7 +57,7 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
               autoCapitalize="none"
               spellCheck={false}
               maxLength={254}
-              required
+              requiredOnSubmit
             />
             <Input
               id="password"
@@ -65,12 +66,12 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
               type="password"
               autoComplete="current-password"
               maxLength={4096}
-              required
+              requiredOnSubmit
             />
             <SubmitButton pendingLabel={text.signingIn} className={styles.signInSubmit}>
               {text.signIn}
             </SubmitButton>
-          </form>
+          </AuthForm>
           <div className={styles.authLinks}>
             <Link href="/lupa-kata-sandi">{text.forgotPassword}</Link>
             {process.env.ARUS_ENABLE_SIGNUP === "true" && <Link href="/daftar">{text.auth.register.title}</Link>}

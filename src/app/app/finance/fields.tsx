@@ -50,7 +50,7 @@ export function WalletFields({ openingDate, onOpeningDateChange }: {
   const t = privateTranslator(useLocale());
   return (
     <>
-      <Input id="wallet-name" label={t("Nama dompet")} name="name" maxLength={80} required />
+      <Input id="wallet-name" label={t("Nama dompet")} name="name" maxLength={80} requiredOnSubmit />
       <SelectField id="wallet-kind" label={t("Jenis dompet")} name="kind" initial="cash">
         {Object.entries(walletKinds).map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}
       </SelectField>
