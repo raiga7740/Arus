@@ -108,7 +108,51 @@ Pada salinan working tree berbasis `c3799e6`, pemeriksaan tipe, lint, tes domain
 
 Seluruh 98 ID unik dari 10 berkas pada daftar Playwright cocok dengan laporan JSON. Tiap tes berjalan sekali, tanpa pengulangan, dalam total 7 menit 25,3 detik. Kedua proyek tambahan masing-masing menjalankan 12 tes autentikasi dan 12 alur keuangan. Fase restart T14 dipilih terpisah. Pemulihan cadangan T12, WebKit, Docker dan GitHub Actions berada di luar rangkaian ini.
 
-**Langkah berikutnya.** Jalankan workflow di GitHub Actions setelah repositori memiliki remote yang diotorisasi. Verifikasi Safari asli, perangkat fisik dan alur lengkap dengan pembaca layar. Tetapkan retensi, kebijakan privasi dan kontak pengelola sebelum menerima data peserta. Lihat [panduan regresi](README.md#regresi-beta-terbatas).
+### Verifikasi CI pada `bae4195` · 28 Desember 2026
+
+HEAD sesuai dan `git status --short` awal kosong. Dibandingkan dengan salinan regresi native 98/98, hanya workflow, README dan ROADMAP yang berbeda dari 139 file terlacak.
+
+**Pemeriksaan lokal tanpa Docker.** Salinan `git archive HEAD` memakai dependensi yang sudah tersedia, Node.js 26.15.1, npm 11.21.3, Supabase CLI 3.8.0 dan Playwright 1.66.1. Runner CI menetapkan Node.js 22. PyYAML 6.0.3 berhasil membaca workflow dan `bash -n` lulus untuk 14 blok `run`. Pemeriksaan ini tidak memvalidasi ketersediaan action atau eksekusi di runner.
+
+- `npm run lint` dan `npm run typecheck` lulus.
+- `npm exec -- supabase config validate --resolve-env` lulus tanpa peringatan. `npm run test:domain` lulus untuk satu berkas. Eksekusi langsung `node --experimental-strip-types tests/domain/balance.test.ts` mengonfirmasi 3 kasus lulus, 0 gagal dan 0 terlewat.
+- `CI=true ARUS_T13_EXTENDED=true node_modules/.bin/playwright test --list --reporter=json` menghasilkan 98 ID unik yang cocok dengan laporan native (50 + 24 + 24). Dengan `ARUS_T14_PHASE=before` atau `after`, `playwright test --list` memilih satu tes Chromium per fase. Daftar ini tidak menjalankan browser.
+
+**Docker lokal · pemeriksaan awal sebelum instalasi.** `docker version` gagal karena CLI tidak ditemukan. Tidak terdeteksi proses `dockerd`, socket standar atau override `DOCKER_HOST` dan `DOCKER_CONTEXT`. `jq` juga tidak tersedia. Tidak ada stack yang dijalankan atau basis data yang direset. Jumlah tes Docker yang dijalankan 0. Seluruh tes basis data, 98 tes browser dan 2 fase T14 belum dijalankan di Docker sehingga tidak ada hasil lulus, gagal atau skip dari runner.
+
+**Verifikasi lanjutan pada Linux Mint 27 (Ubuntu resolute, x86-64).** APT memasang `docker.io` dan `jq` melalui `apt-get install -y --no-install-recommends docker.io jq`. Klien dan daemon Docker 29.1.3 dapat diakses lewat grup docker khusus proses uji. jq 1.8.1 tersedia. Daemon awalnya memiliki 0 container dan 0 volume.
+
+Salinan baru `git archive bae4195` memakai Node.js 22.24.0 dan npm 10.9.11 melalui PATH sementara. Node.js sistem tetap 26.15.1. Perintah `npm ci --offline --no-audit --no-fund`, `npm run lint`, `npm run typecheck`, `npm run test:domain` dan `npm exec -- supabase config validate --resolve-env` lulus. Eksekusi langsung berkas tes domain mengonfirmasi 3 lulus, 0 gagal, 0 terlewat.
+
+**Supabase CLI 3.8.0 dengan Docker.** Dua ID proyek sementara memakai jaringan Docker yang mengikat port ke `127.0.0.1`. Stack dijalankan bergantian dengan `supabase start --network-id arus-qp-local`. Tidak ada `db reset`. Unduhan PostgREST sempat menerima HTTP 429 lalu berhasil. Percobaan awal `supabase test db` berhenti sebelum pgTAP berjalan karena container pg_prove mencari jaringan bawaan. Perintah `supabase test db --network-id arus-qp-local` memakai jaringan yang benar pada kedua stack.
+
+| Skenario PostgreSQL 17.12 | Dijalankan | Lulus | Gagal | Terlewat |
+|---|---:|---:|---:|---:|
+| Upgrade v0.1 dengan data sintetis | 181 | 181 | 0 | 0 |
+| Instalasi baru dengan tujuh migrasi | 181 | 181 | 0 | 0 |
+
+Stack upgrade dimulai dengan migrasi `20261227000000`. Dua blok SQL dari workflow dijalankan melalui `supabase db query --file /dev/stdin` sebelum dan sesudah `supabase migration up` menerapkan enam migrasi lanjutan. Tema gelap, nama dompet dan saldo awal Rp1.000 tetap tersimpan. Pada stack kedua, tabel riwayat migrasi memuat tujuh versi. Setiap putaran pgTAP menjalankan enam berkas yang sama.
+
+**Browser Docker · 28 Desember 2026, 08.52–09.04 WIB.** Setelah `npm run build` dengan Next.js 16.5.3, Playwright 1.66.1 memakai browser lokal yang sudah tersedia, Mailpit, akun sintetis dan ledger privat. Perintah `CI=true ARUS_T13_EXTENDED=true npm run test:e2e -- --reporter=list,json` menjalankan satu worker selama 9 menit 46,2 detik. Seluruh 98 pasangan ID spesifikasi dan proyek cocok dengan regresi native. Hasil putaran pertama berikut menghasilkan kode keluar 1.
+
+| Proyek | Dijalankan | Lulus | Gagal | Terlewat | Lulus saat diulang terpisah |
+|---|---:|---:|---:|---:|---:|
+| Chromium | 50 | 47 | 3 | 0 | 3/3 |
+| Chromium teks 200% | 24 | 23 | 1 | 0 | 1/1 |
+| Firefox | 24 | 23 | 1 | 0 | 1/1 |
+| **Total** | **98** | **93** | **5** | **0** | **5/5** |
+
+Kelima kegagalan mencapai batas 5 detik. Pada `core-ui.spec.ts`, Chromium menunggu tema terang (360 px, id), konfirmasi simpan setelah edit (360 px, en terang) dan URL setelah login (1440 px, en gelap). Pada `auth-matrix.spec.ts`, Chromium 200% (360 px, en gelap) dan Firefox (360 px, id terang) menunggu perubahan URL. Penyebab keterlambatan belum dipastikan.
+
+**Restart T14 · 2 lulus, 0 gagal, 0 terlewat.** Pada stack instalasi baru, `CI=true ARUS_T14_PHASE=before npm run test:e2e -- --reporter=list` lulus. Setelah `supabase stop`, pemeriksaan Node.js dari workflow memastikan port aplikasi, API dan PostgreSQL menolak koneksi. `supabase start --network-id arus-qp-local` memulihkan stack yang sama tanpa reset. Fase `ARUS_T14_PHASE=after` lulus dengan dua akun sintetis, termasuk saldo, transfer, riwayat, laporan, isolasi dan ekspor.
+
+Setelah T14, pengulangan dengan `--test-list` pada konfigurasi regresi yang sama lulus 5/5 dalam 35,1 detik, tanpa perubahan kode atau batas waktu. Proyek, file, lokasi dan judul kelima kasus cocok dengan kegagalan awal. Setiap kasus pernah lulus di Docker, tetapi satu putaran penuh 98/98 di Docker masih perlu dibuktikan.
+
+**Penghentian akhir.** Setelah semua tes selesai, `supabase stop` menghentikan layanan tetapi gagal membersihkan container dengan pesan `snapshotter.Usage failed`. Hanya container uji yang sudah berhenti dan jaringan sementara yang dihapus secara terarah. Jumlah container tersisa 0. Volume PostgreSQL dan Storage stack kedua tetap terdaftar. Daemon aktif, tetapi `docker image ls` dan inspeksi image melaporkan `blob not found` dari containerd. Integritas penyimpanan setelah pengujian belum terverifikasi. Periksa containerd dan ketersediaan image sebelum mengulang regresi lengkap. Tidak dilakukan reset, penghapusan volume atau pembersihan global.
+
+**GitHub Actions · belum dapat diverifikasi.** `git remote` kosong. `gh auth status` tidak dapat dijalankan karena CLI tidak tersedia. Token GitHub di lingkungan dan identitas aktif pada agen SSH tidak terdeteksi. Tanpa tujuan repositori, status push SHA ini, keberadaan run dan hasil satu job `verify` belum diketahui. Workflow dipicu oleh `push` atau `pull_request`. Konfirmasi repositori dan akses baca, lalu cari run berdasarkan SHA penuh. Tunggu persetujuan sebelum push atau memicu workflow.
+
+**Langkah berikutnya.** Verifikasi Safari asli, perangkat fisik dan alur lengkap dengan pembaca layar. Tetapkan retensi, kebijakan privasi dan kontak pengelola sebelum menerima data peserta. Lihat [panduan regresi](README.md#regresi-beta-terbatas).
 
 | Tahap | Fokus dan hasil | Syarat selesai |
 |---|---|---|
