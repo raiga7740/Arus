@@ -73,3 +73,24 @@ Jika email verifikasi tidak muncul, cocokkan pengaturan pendaftaran aplikasi dan
 Gunakan proyek dan kredensial terpisah untuk pengembangan, pratinjau, dan produksi. Isi `.env.example` dengan nama variabel dan nilai contoh. Hanya URL Supabase dan publishable key yang memakai awalan `NEXT_PUBLIC_`. Simpan secret key pengujian di lingkungan privat proses tes dan masukkan kredensial layanan ke penyimpanan rahasia lingkungan yang memerlukannya. URL aplikasi dan daftar pengalihan Auth harus cocok. Pengaturan untuk lingkungan di luar lokal mengikuti panduan templat dan redirect Supabase.
 
 `ARUS_CONTACT_EMAIL` dan `ARUS_SOURCE_URL` memberi halaman publik alamat kontak dan tautan sumber yang dipilih operator. Gunakan nilai yang telah disetujui pemilik. Operator, alamat kontak, retensi, kebijakan privasi, dan lisensi final perlu ditetapkan oleh pemilik sebelum menerima data peserta atau menerbitkan repositori.
+
+### Regresi beta terbatas
+
+Gunakan stack Supabase khusus uji dengan Mailpit, pendaftaran aktif, kunci admin lokal untuk aplikasi dan fixture (`ARUS_SUPABASE_SECRET_KEY` dan `ARUS_TEST_SUPABASE_SECRET_KEY` dapat memakai nilai lokal yang sama), serta `ARUS_DELETION_LEDGER_DIR` privat di luar repositori. Tes membuat akun sintetis dan menjalankan penghapusan. Hentikan server aplikasi lama agar Playwright dapat memulai build produksi sendiri.
+
+Untuk T14, jalankan kedua fase di mesin Linux yang sama dari direktori proyek khusus uji. Ekspor variabel aplikasi dan tes ke shell agar Playwright dapat membacanya. Simpan berkas sementara di direktori privat karena memuat kredensial sintetis dan ekspor. Contoh berikut memakai Supabase lokal dengan Docker. Pertahankan URL, kunci dan konfigurasi stack. Hindari reset dan opsi `--no-backup` di antara fase.
+
+```bash
+(
+set -eu
+state_dir="$(mktemp -d /tmp/arus-t14.XXXXXXXX)"
+export ARUS_T14_STATE_FILE="$state_dir/accounts.json"
+trap 'rm -f -- "$ARUS_T14_STATE_FILE" && rmdir -- "$state_dir"' EXIT
+CI=true ARUS_T14_PHASE=before npm run test:e2e
+npm exec -- supabase stop
+SUPABASE_AUTH_ENABLE_SIGNUP=true npm exec -- supabase start >/dev/null
+CI=true ARUS_T14_PHASE=after npm run test:e2e
+)
+```
+
+Playwright menjalankan server produksi baru untuk tiap fase. CI juga memeriksa bahwa port aplikasi, API dan PostgreSQL tertutup setelah penghentian. Setiap akun mencatat pengeluaran dan transfer Rp50.000 dengan biaya Rp2.500. Kedua fase memeriksa akses lintas akun untuk kedua aktivitas. Setelah login baru, saldo per dompet, riwayat, laporan bulanan, isi JSON dan teks CSV harus sama dengan hasil fase pertama.

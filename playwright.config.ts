@@ -2,6 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 const baseURL = "http://127.0.0.1:3000";
 
+const restart = process.env.ARUS_T14_PHASE;
+
 export default defineConfig({
   testDir: "./tests/e2e",
   workers: 1,
@@ -10,6 +12,7 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
+      ...(restart ? { testMatch: /t14\.restart\.ts$/ } : {}),
       use: {
         ...devices["Desktop Chrome"],
         launchOptions: { ignoreDefaultArgs: ["--disable-back-forward-cache"] },

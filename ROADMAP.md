@@ -50,6 +50,21 @@ Kebijakan akses berdasarkan pemilik (RLS) diuji dua arah sebelum dan sesudah mul
 
 **Belum dijalankan pada sesi T14.** Instalasi mandiri oleh dua kontributor, pengujian runtime Docker, pengiriman email eksternal, penjadwalan worker, pengulangan lengkap T11–T13 dan GitHub Actions. Skenario Playwright T14 dijalankan dari salinan uji sementara.
 
+### T14 · pengulangan dengan transfer, 28 Desember 2026
+
+Pada salinan baru working tree berbasis `c3799e6`, `npm ci --offline`, tujuh migrasi, pemeriksaan tipe, lint, tiga tes domain dan build produksi lulus. Lingkungan memakai Node.js 26.15.1, Supabase CLI 3.8.0 native, PostgreSQL 17, Mailpit dan Chromium. Dua putaran T14 lulus lengkap (4/4 fase) pada stack uji yang sama tanpa reset. Setiap putaran memakai dua akun sintetis baru dan server Next.js baru per fase.
+
+Setiap akun mulai dengan Tunai Rp100.000 dan Bank Rp0. Setelah pengeluaran, masing-masing mentransfer Rp50.000 ke Bank dengan biaya Rp2.500. Hasil berikut bertahan setelah login baru.
+
+| Akun | Pengeluaran awal | Tunai akhir | Bank akhir | Total akhir | Pengeluaran Desember 2020 termasuk biaya |
+|---|---:|---:|---:|---:|---:|
+| A | Rp25.000 | Rp22.500 | Rp50.000 | Rp72.500 | Rp27.500 |
+| B | Rp10.000 | Rp37.500 | Rp50.000 | Rp87.500 | Rp12.500 |
+
+Aktivitas terbaru, riwayat, laporan, isi JSON dan teks CSV identik sebelum dan sesudah restart. Detail pengeluaran dan transfer akun lain mengembalikan 404 dua arah. Port aplikasi, API dan PostgreSQL menolak koneksi saat layanan berhenti. Pemeriksaan port dari workflow juga diuji saat stack masih hidup dan gagal sesuai harapan.
+
+**Verifikasi terpisah calon commit T14.** Pada salinan `c3799e6` dengan tujuh file yang dipilih untuk T14, pemeriksaan tipe, lint, tes domain, build produksi dan sintaks YAML serta Bash lulus. Dua tes email Auth lulus (2/2), lalu fase `before` dan `after` lulus (2/2) dengan pemeriksaan port di antara fase dan restart Supabase native tanpa reset. Keempat eksekusi tambahan ini terpisah dari hitungan regresi lengkap.
+
 **Langkah berikutnya.** Jalankan regresi alfa dan beta bersama di CI. Selesaikan pemeriksaan T13 yang tertunda dan tetapkan retensi, privasi serta kontak pengelola sebelum menerima data peserta.
 
 | Tahap | Fokus dan hasil | Syarat selesai |
