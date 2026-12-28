@@ -8,7 +8,7 @@ Acuan [PRD](PRD.md), [arsitektur](ARCHITECTURE.md), [basis data](DATABASE.md) da
 
 Arus v0.3 terverifikasi secara lokal. Pemeriksaan tipe, lint, build produksi, 3 tes logika saldo, 134 tes PostgreSQL, dan 18 tes Chromium lulus. Suite tersebut mencakup 77 tes PostgreSQL dan 15 tes Chromium dari v0.2. Instalasi dari nol dan upgrade dengan data v0.2 berhasil, termasuk pengulangan operasi yang dibuat sebelum upgrade.
 
-Contoh PRD menghasilkan saldo akhir Rp4.172.500 dan pengeluaran Rp27.500. Pengujian juga mencakup rollback transfer, pengulangan setelah respons putus, konflik versi, konfirmasi ulang saldo negatif, isolasi akun, kategori arsip, dan batas bulan. Workflow CI menunggu eksekusi di GitHub Actions. Tahap selanjutnya adalah beta terbatas. F01–F13 dan T01–T14 merujuk pada PRD.
+Contoh PRD menghasilkan saldo akhir Rp4.172.500 dan pengeluaran Rp27.500. Pengujian juga mencakup rollback transfer, pengulangan setelah respons putus, konflik versi, konfirmasi ulang saldo negatif, isolasi akun, kategori arsip, dan batas bulan. Workflow CI lulus di GitHub Actions pada branch `arus-initial-import` tanggal 28 Desember 2026. Tahap selanjutnya adalah beta terbatas. F01–F13 dan T01–T14 merujuk pada PRD.
 
 **Tindak lanjut v0.2 · F02.** Tanggal pembukaan bawaan untuk dompet pertama mengikuti zona waktu yang dipilih saat pengenalan. Tanggal yang diisi pengguna dipertahankan dan diverifikasi setelah tersimpan. Pemeriksaan tipe, lint, tes logika saldo, build produksi, 77 tes PostgreSQL fondasi dan akun, serta 16 tes Chromium terkait lulus secara lokal. Regresi Chromium mencakup pergantian hari antara Honolulu dan Kiritimati.
 
@@ -174,7 +174,19 @@ Salinan `git archive 7075af5` memakai Node.js 22.24.0, npm 10.9.11, Docker 29.1.
 
 Setelah tes, `docker stop` menghentikan 12 container stack uji baru dengan PostgreSQL terakhir. Kedua volume asli dan tiga volume baru (PostgreSQL, Storage dan Edge Runtime) tetap terdaftar. Container yang berhenti dan jaringan uji dipertahankan. Daftar 12 image masih terbaca. Jurnal Docker dan containerd sejak restart tidak menunjukkan `blob not found` atau `snapshotter.Usage failed`. Tidak ada prune, penghapusan volume atau reset database.
 
-**GitHub Actions · belum dapat diverifikasi.** `git remote` kosong. `gh auth status` tidak dapat dijalankan karena CLI tidak tersedia. Token GitHub di lingkungan dan identitas aktif pada agen SSH tidak terdeteksi. Tanpa tujuan repositori, status push SHA ini, keberadaan run dan hasil satu job `verify` belum diketahui. Workflow dipicu oleh `push` atau `pull_request`. Konfirmasi repositori dan akses baca, lalu cari run berdasarkan SHA penuh. Tunggu persetujuan sebelum push atau memicu workflow.
+### GitHub Actions · 28 Desember 2026, 09.59–10.08 WIB
+
+Percobaan awal push ke [raiga7740/Arus](https://github.com/raiga7740/Arus) ditolak dengan HTTP 403. Setelah login GitHub CLI, push branch `arus-initial-import` pada SHA `c4c2a5c66b17e3190adc95cb8719d9d9f445be37` berhasil dan otomatis memicu [run CI 52213473542](https://github.com/raiga7740/Arus/actions/runs/52213473542). Branch `main` di GitHub tetap di `8045ff3`.
+
+[Job verify](https://github.com/raiga7740/Arus/actions/runs/52213473542/job/161462574020) selesai dengan status `success`. Seluruh 20 langkah lulus, 0 gagal dan 0 dilewati. Instalasi dependensi, lint, pemeriksaan tipe, validasi konfigurasi, migrasi, build produksi dan penghentian Supabase berhasil. Hasil berikut berasal dari runner GitHub dan dicatat terpisah dari regresi Docker lokal.
+
+| Pengujian di GitHub Actions | Lulus |
+|---|---:|
+| Domain | 3/3 |
+| PostgreSQL setelah migrasi dari nol | 181/181 |
+| PostgreSQL setelah upgrade v0.1 dengan data sintetis | 181/181 |
+| Regresi browser dengan satu worker | 98/98 |
+| T14 sebelum dan setelah restart Supabase tanpa reset di antara fase | 2/2 |
 
 **Langkah berikutnya.** Verifikasi Safari asli, perangkat fisik dan alur lengkap dengan pembaca layar. Tetapkan retensi, kebijakan privasi dan kontak pengelola sebelum menerima data peserta. Lihat [panduan regresi](README.md#regresi-beta-terbatas).
 
