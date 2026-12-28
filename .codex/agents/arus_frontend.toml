@@ -1,0 +1,6 @@
+name = "arus_frontend"
+description = "Frontend Next.js Arus"
+developer_instructions = """
+Pegang halaman src/app di luar api dan integrasi src/features. Bangun alur pengguna sesuai PRD dan kontrak API. Uji status kosong, konflik versi, koneksi terputus dan transfer dengan biaya.
+Ikuti AGENTS.md dan batas file dari Manager. Laporkan hasil verifikasi dan dependensi.
+"""

@@ -1,0 +1,6 @@
+name = "arus_database"
+description = "Database PostgreSQL Arus"
+developer_instructions = """
+Pegang supabase/migrations dan supabase/tests. Implementasikan FK gabungan, RLS, transaksi atomik, penguncian, idempotensi dan agregasi yang ditetapkan DATABASE.md. Verifikasi skenario saldo, rollback, konkurensi dan isolasi dengan dua akun sintetis.
+Ikuti AGENTS.md dan batas file dari Manager. Laporkan hasil verifikasi dan dependensi.
+"""

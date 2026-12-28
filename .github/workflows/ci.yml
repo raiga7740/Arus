@@ -1,0 +1,122 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      SUPABASE_TELEMETRY_DISABLED: "1"
+      SUPABASE_ENV: test
+      SUPABASE_AUTH_ENABLE_SIGNUP: "true"
+      ARUS_APP_URL: http://127.0.0.1:3000
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:domain
+      - name: Validate Supabase configuration
+        run: npm exec -- supabase config validate --resolve-env
+      - name: Start local Supabase
+        run: npm exec -- supabase start >/dev/null
+      - name: Apply migrations to a clean database
+        run: npm exec -- supabase db reset
+      - name: Test database access and isolation
+        run: npm exec -- supabase test db
+      - name: Upgrade from v0.1 with existing data
+        run: |
+          set -euo pipefail
+          npm exec -- supabase db reset --version 20261227000000
+          npm exec -- supabase db query --file /dev/stdin <<'SQL'
+          do $$
+          begin
+            insert into auth.users (id, email, email_confirmed_at)
+            values ('00000000-0000-4000-8000-000000000101', 'upgrade@example.test', now());
+            update public.profiles set theme = 'dark'
+            where id = '00000000-0000-4000-8000-000000000101';
+            insert into public.wallets (id, owner_id, name, kind, opened_on, opening_balance)
+            values ('00000000-0000-4000-8000-000000000102',
+                    '00000000-0000-4000-8000-000000000101', 'Tunai Lama', 'cash', '2026-01-01', 1000);
+          end;
+          $$;
+          SQL
+          npm exec -- supabase migration up
+          npm exec -- supabase db query --file /dev/stdin <<'SQL'
+          do $$
+          begin
+            if not exists (
+              select 1 from public.wallets w join public.profiles p on p.id = w.owner_id
+              where w.id = '00000000-0000-4000-8000-000000000102'
+                and p.id = '00000000-0000-4000-8000-000000000101'
+                and p.theme = 'dark' and w.name = 'Tunai Lama' and w.opening_balance = 1000
+            ) then
+              raise exception 'v0.1 profile settings or wallet data were lost during upgrade';
+            end if;
+          end;
+          $$;
+          SQL
+          npm exec -- supabase test db
+      - name: Configure the local application
+        run: |
+          set -euo pipefail
+          status="$(npm exec -- supabase status -o json)"
+          supabase_url="$(jq -er '.API_URL' <<< "$status")"
+          publishable_key="$(jq -er '.PUBLISHABLE_KEY // .ANON_KEY' <<< "$status")"
+          {
+            printf 'NEXT_PUBLIC_SUPABASE_URL=%s\n' "$supabase_url"
+            printf 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=%s\n' "$publishable_key"
+          } >> "$GITHUB_ENV"
+      - run: npm run build
+      - run: npm exec -- playwright install --with-deps chromium firefox
+      - name: Test local sessions and Auth email with synthetic accounts
+        env:
+          ARUS_ENABLE_SIGNUP: "true"
+        run: |
+          set -euo pipefail
+          status="$(npm exec -- supabase status -o json)"
+          secret_key="$(jq -er '.SECRET_KEY // .SERVICE_ROLE_KEY' <<< "$status")"
+          mailpit_url="$(jq -er '.MAILPIT_URL // "http://127.0.0.1:54324"' <<< "$status")"
+          echo "::add-mask::$secret_key"
+          export ARUS_TEST_SUPABASE_SECRET_KEY="$secret_key"
+          export ARUS_SUPABASE_SECRET_KEY="$secret_key"
+          export ARUS_DELETION_LEDGER_DIR="$(mktemp -d)"
+          export ARUS_TEST_MAILPIT_URL="$mailpit_url"
+          ARUS_T13_EXTENDED=true npm run test:e2e
+          state_dir="$(mktemp -d /tmp/arus-t14.XXXXXXXX)"
+          export ARUS_T14_STATE_FILE="$state_dir/accounts.json"
+          trap 'rm -f -- "$ARUS_T14_STATE_FILE"' EXIT
+          ARUS_T14_PHASE=before npm run test:e2e
+          npm exec -- supabase stop
+          # A second login alone cannot prove the services stopped.
+          db_url="$(jq -er '.DB_URL' <<< "$status")"
+          DB_URL="$db_url" node - <<'JS'
+          const { connect } = require("node:net");
+          for (const key of ["ARUS_APP_URL", "NEXT_PUBLIC_SUPABASE_URL", "DB_URL"]) {
+            const { hostname, port } = new URL(process.env[key]);
+            if (!["127.0.0.1", "localhost"].includes(hostname) || !port) throw Error(key);
+            connect(Number(port), hostname, () => {
+              throw Error(`${key} masih aktif setelah stop`);
+            }).on("error", (error) => {
+              if (error.code !== "ECONNREFUSED") throw error;
+            });
+          }
+          JS
+          npm exec -- supabase start >/dev/null
+          ARUS_T14_PHASE=after npm run test:e2e
+      - name: Stop local Supabase
+        if: always()
+        run: npm exec -- supabase stop --no-backup
