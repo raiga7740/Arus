@@ -33,7 +33,7 @@ Alur mencakup masuk, pengaturan, pengenalan, penambahan dompet dan kategori, pem
 
 Tautan Guide semula selebar 43 px. Ukuran sasaran tautan diperbaiki dan halaman status penghapusan yang sebelumnya belum tersedia ditambahkan. Pada layar yang diperiksa, kontrol yang terlihat memiliki label dan ukuran minimal 44 × 44 px. Pemeriksaan otomatis tidak menemukan luapan horizontal atau teks tombol terpotong. Sebanyak 22 tes Chromium lain lulus dalam 23,1 detik, termasuk pendaftaran dan pemulihan lewat email lokal. Pemeriksaan tipe, lint, tes domain dan build juga lulus.
 
-**Belum diuji** di perangkat fisik, Safari, Firefox, pembaca layar dan pembesaran teks 200%. Audit kontras menyeluruh serta pengulangan pendaftaran, verifikasi email dan pemulihan di seluruh 12 kombinasi masih tertunda.
+Pemeriksaan lanjutan T13 tercatat pada bagian regresi gabungan di bawah.
 
 **Beta terbatas · T14 lulus lokal pada 27 Desember 2026.** Salinan baru dari commit `4241af0` memakai Node.js 26.15.1, Next.js 16.5.3 dan Supabase CLI 3.8.0 dengan runtime native serta PostgreSQL 17 terisolasi. Instalasi `npm ci`, tujuh migrasi hingga `20261227000600`, pemeriksaan tipe, lint, tiga tes domain dan build produksi lulus. Dua akun sintetis didaftarkan lewat Arus dan diverifikasi melalui Supabase Auth dengan Mailpit lokal.
 
@@ -50,6 +50,34 @@ Kebijakan akses berdasarkan pemilik (RLS) diuji dua arah sebelum dan sesudah mul
 
 **Belum dijalankan pada sesi T14.** Instalasi mandiri oleh dua kontributor, pengujian runtime Docker, pengiriman email eksternal, penjadwalan worker, pengulangan lengkap T11–T13 dan GitHub Actions. Skenario Playwright T14 dijalankan dari salinan uji sementara.
 
+### Regresi gabungan alfa dan beta · 28 Desember 2026
+
+Verifikasi lokal memakai salinan bersih dari `c3799e6` dengan perubahan pengujian dan antarmuka, Supabase native terisolasi, Mailpit dan data sintetis. Instalasi dari lockfile, tujuh migrasi dari nol, pemeriksaan tipe, lint, build produksi, 3 tes domain dan 181 pemeriksaan PostgreSQL lulus.
+
+| Cakupan | Hasil lokal |
+|---|---|
+| Chromium | 49/49 tes pada build akhir, termasuk regresi alfa, ekspor, penghapusan, autentikasi, alur keuangan dan halaman publik |
+| T13 teks 200% | 24/24 pada Chromium dengan ukuran huruf akar 32 px. Rangkaian gabungan sebelumnya lulus 70/70 sebelum tambahan tiga tes halaman publik. |
+| T13 Firefox | 24/24 setelah pengulangan desktop. Lebar 360 dan 768 px memakai viewport sentuh. Desktop 1440 px memakai keyboard. |
+| T13 WebKit Linux | 24/24 setelah pengulangan desktop melalui perantara HTTPS lokal sementara. Pengujian ini terpisah dari CI. |
+| T14 | Dua fase lulus sebelum dan setelah Next.js dan Supabase dimulai ulang tanpa reset. |
+
+Setiap matriks T13 terdiri dari 12 alur keuangan dan 12 alur pendaftaran, verifikasi email serta pemulihan kata sandi. Kombinasi mencakup tiga lebar layar, dua bahasa dan dua tema. Saat empat rangkaian berjalan paralel, sejumlah tes melewati batas waktu. Pengulangan dengan beban lebih rendah dan navigasi keyboard dua arah lulus. Tes kini memakai tautan kembali ke beranda setelah pengenalan.
+
+Perbaikan mencakup kontras tombol nonaktif, penanda navigasi aktif, lebar formulir, status penghapusan dan pembungkusan perintah di Panduan. Pada 360 px dengan teks 200%, lebar Panduan turun dari 421 menjadi 360 px. Sebanyak 72 kombinasi halaman Tentang, Panduan dan Privasi lulus pemeriksaan luapan dan kontras setelah transisi tema selesai.
+
+Audit tambahan dengan axe-core 4.14.1 pada 80 keadaan layar autentikasi dan keuangan tidak menemukan pelanggaran pada aturan yang diuji. Sebanyak 24 keadaan memerlukan pemeriksaan tambahan. Setelah digulir ke tengah layar, 32 elemen yang terhalang navigasi lulus uji kontras. Perhitungan konservatif teks pembuka terhadap bagian paling terang pola latar menghasilkan sekitar 5,2:1. Kontras batas kontrol minimal 4,55:1 dan indikator navigasi aktif minimal 4,63:1.
+
+**T13 · pemeriksaan lanjutan 28 Desember 2026.** Firefox mengekspos kolom kosong dengan atribut required sebagai tidak valid saat fokus. aria-invalid=false tidak mengubah ucapan Orca. Kolom autentikasi dan nama dompet sekarang memakai aria-required sejak render awal. Setelah formulir interaktif, validasi bawaan memeriksa kolom wajib saat percobaan kirim. Setelah pengiriman valid, kewajiban tetap diumumkan tanpa menjadikan isian yang dikosongkan sebagai kesalahan. Sebelum JavaScript aktif, penolakan nilai kosong pada kolom tersebut bergantung pada validasi server jika permintaan sampai ke aksi.
+
+Pemeriksaan fokus awal pada login berhasil pada 360, 768 dan 1440 px dalam bahasa Indonesia dan Inggris. Pengulangan terarah dengan Orca dan Firefox memverifikasi tiga temuan sebelumnya pada reset kata sandi, email login dan nama dompet sebelum serta sesudah reset formulir. Label dan status wajib dibacakan. Tidak ada ucapan “invalid entry” pada pengamatan tersebut. Nama dompet kosong, kata sandi pemulihan kosong dan kata sandi terlalu pendek ditolak di browser tanpa POST. Fokus kembali ke kolom yang bermasalah. Login dengan kata sandi baru dan pembuatan dompet kedua berhasil.
+
+Build produksi, TypeScript, lint dan tes domain lulus. Putaran akhir dengan satu pekerja meluluskan 98 tes, terdiri dari 50 regresi Chromium, 24 tes Chromium dengan teks 200% dan 24 tes Firefox. Putaran paralel sebelumnya melewati batas waktu di beberapa langkah navigasi.
+
+Pemeriksaan menggunakan layar virtual dan akun sintetis. Empat skenario tambahan pada 360 px dengan teks 200% lulus dalam kedua bahasa dan tema, mencakup nama dompet 80 karakter, pengeluaran Rp999.999.999.999, konfirmasi saldo negatif dan transfer berbiaya.
+
+T14 menggunakan dua akun dengan saldo awal Rp100.000 per akun. Setelah pengeluaran Rp25.000 dan Rp10.000, saldo akhir Rp75.000 dan Rp90.000 bertahan setelah login baru. Dompet, aktivitas terkini, riwayat, laporan Desember 2020, isi JSON dan teks CSV tetap sama. Permintaan aktivitas akun lain menghasilkan 404 di kedua arah. Pemeriksaan awal layanan yang meminta profil secara anonim mendapat 401 sesuai aturan akses. Uji autentikasi kedua akun tetap lulus. Uji pemulihan cadangan T12 mengacu pada hasil 27 Desember dan tidak diulang pada sesi ini.
+
 ### T14 · pengulangan dengan transfer, 28 Desember 2026
 
 Pada salinan baru working tree berbasis `c3799e6`, `npm ci --offline`, tujuh migrasi, pemeriksaan tipe, lint, tiga tes domain dan build produksi lulus. Lingkungan memakai Node.js 26.15.1, Supabase CLI 3.8.0 native, PostgreSQL 17, Mailpit dan Chromium. Dua putaran T14 lulus lengkap (4/4 fase) pada stack uji yang sama tanpa reset. Setiap putaran memakai dua akun sintetis baru dan server Next.js baru per fase.
@@ -65,7 +93,22 @@ Aktivitas terbaru, riwayat, laporan, isi JSON dan teks CSV identik sebelum dan s
 
 **Verifikasi terpisah calon commit T14.** Pada salinan `c3799e6` dengan tujuh file yang dipilih untuk T14, pemeriksaan tipe, lint, tes domain, build produksi dan sintaks YAML serta Bash lulus. Dua tes email Auth lulus (2/2), lalu fase `before` dan `after` lulus (2/2) dengan pemeriksaan port di antara fase dan restart Supabase native tanpa reset. Keempat eksekusi tambahan ini terpisah dari hitungan regresi lengkap.
 
-**Langkah berikutnya.** Jalankan regresi alfa dan beta bersama di CI. Selesaikan pemeriksaan T13 yang tertunda dan tetapkan retensi, privasi serta kontak pengelola sebelum menerima data peserta.
+Regresi Chromium terarah mencakup aktivitas, aksesibilitas, email Auth, ekspor, penghapusan dan halaman publik. Awalnya 17/18 lulus. Worker mengembalikan `retry` karena izin direktori ledger uji 0775. Setelah izin diubah ke 0700, seluruh 18/18 lulus dalam 17,7 detik. Sintaks YAML dan Bash workflow diperiksa lokal. Docker, GitHub Actions, pemulihan cadangan T12 dan rangkaian penuh 98 tes tidak diulang pada putaran ini.
+
+### Regresi lengkap working tree · 28 Desember 2026, 08.05–08.12 WIB
+
+Pada salinan working tree berbasis `c3799e6`, pemeriksaan tipe, lint, tes domain dan build produksi lulus. Playwright 1.66.1 memakai Supabase native terisolasi, PostgreSQL 17, Mailpit, ledger privat dan akun sintetis tanpa reset basis data. Perintah `CI=true ARUS_T13_EXTENDED=true npm run test:e2e -- --workers=1 --retries=0` dijalankan tanpa `ARUS_T14_PHASE`.
+
+| Proyek | Direncanakan | Dijalankan | Lulus | Gagal | Terlewat |
+|---|---:|---:|---:|---:|---:|
+| Chromium | 50 | 50 | 50 | 0 | 0 |
+| Chromium teks 200% | 24 | 24 | 24 | 0 | 0 |
+| Firefox | 24 | 24 | 24 | 0 | 0 |
+| **Total** | **98** | **98** | **98** | **0** | **0** |
+
+Seluruh 98 ID unik dari 10 berkas pada daftar Playwright cocok dengan laporan JSON. Tiap tes berjalan sekali, tanpa pengulangan, dalam total 7 menit 25,3 detik. Kedua proyek tambahan masing-masing menjalankan 12 tes autentikasi dan 12 alur keuangan. Fase restart T14 dipilih terpisah. Pemulihan cadangan T12, WebKit, Docker dan GitHub Actions berada di luar rangkaian ini.
+
+**Langkah berikutnya.** Jalankan workflow di GitHub Actions setelah repositori memiliki remote yang diotorisasi. Verifikasi Safari asli, perangkat fisik dan alur lengkap dengan pembaca layar. Tetapkan retensi, kebijakan privasi dan kontak pengelola sebelum menerima data peserta. Lihat [panduan regresi](README.md#regresi-beta-terbatas).
 
 | Tahap | Fokus dan hasil | Syarat selesai |
 |---|---|---|
