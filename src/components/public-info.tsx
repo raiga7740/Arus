@@ -123,7 +123,7 @@ export async function PublicInfo({ path }: { path: InfoPath }) {
   const contact = configuredContactEmail();
 
   return (
-    <main id="main-content" tabIndex={-1} className="mx-auto grid w-full max-w-3xl gap-6 px-4 py-8 sm:px-8">
+    <main id="main-content" tabIndex={-1} className="mx-auto grid w-full max-w-3xl grid-cols-1 wrap-anywhere gap-6 px-4 py-8 sm:px-8">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <Brand />
         <Link href={account ? "/app" : "/"} className="inline-flex min-h-[44px] items-center">
@@ -139,7 +139,7 @@ export async function PublicInfo({ path }: { path: InfoPath }) {
           <section key={section.title} className="grid gap-2">
             <h2>{section.title}</h2>
             {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-            {"commands" in section && <pre className="overflow-x-auto rounded-control bg-background p-3"><code>{section.commands}</code></pre>}
+            {"commands" in section && <pre className="whitespace-pre-wrap rounded-control bg-background p-3"><code>{section.commands}</code></pre>}
           </section>
         ))}
         {(source || contact) && (

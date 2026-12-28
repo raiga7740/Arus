@@ -56,9 +56,11 @@
 
 .signInMain {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   align-items: start;
   justify-items: center;
-  padding: 2rem 1.5rem;
+  padding: 2rem min(1.5rem, 6vw);
 }
 
 .signInPanel {
@@ -107,6 +109,7 @@
 .dashboardShell {
   display: grid;
   min-height: 100svh;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   grid-template-areas: "header" "main" "nav";
 }
@@ -127,7 +130,7 @@
   grid-area: main;
   width: min(100%, 66rem);
   margin-inline: auto;
-  padding: 2rem 1.5rem;
+  padding: 2rem min(1.5rem, 6vw);
 }
 
 .summary {
@@ -238,12 +241,13 @@
   min-height: 44px;
 }
 
-.financePage :is(h1, h2, p, a, summary) {
+.financePage {
   overflow-wrap: anywhere;
 }
 
 .panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   min-width: 0;
   padding: clamp(1rem, 3vw, 1.5rem);
@@ -293,6 +297,7 @@
 
 .selectField select {
   min-height: 44px;
+  inline-size: 100%;
   min-width: 0;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--control-border);
@@ -410,8 +415,9 @@
   gap: 0.75rem;
 }
 
+.monthForm > *,
 .monthForm input {
-  max-width: 100%;
+  max-inline-size: 100%;
 }
 
 .reportChart {

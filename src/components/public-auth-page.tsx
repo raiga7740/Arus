@@ -16,7 +16,7 @@ export async function PublicAuthPage({ title, description, children }: PublicAut
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto min-h-svh w-full max-w-lg px-4 py-8 sm:px-8"
+      className="mx-auto min-h-svh w-full max-w-lg wrap-anywhere px-4 py-8 sm:px-8"
     >
       <div className="rounded-card border border-border bg-surface p-6 sm:p-8">
         <h1>{title}</h1>
