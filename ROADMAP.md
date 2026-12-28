@@ -150,6 +150,30 @@ Setelah T14, pengulangan dengan `--test-list` pada konfigurasi regresi yang sama
 
 **Penghentian akhir.** Setelah semua tes selesai, `supabase stop` menghentikan layanan tetapi gagal membersihkan container dengan pesan `snapshotter.Usage failed`. Hanya container uji yang sudah berhenti dan jaringan sementara yang dihapus secara terarah. Jumlah container tersisa 0. Volume PostgreSQL dan Storage stack kedua tetap terdaftar. Daemon aktif, tetapi `docker image ls` dan inspeksi image melaporkan `blob not found` dari containerd. Integritas penyimpanan setelah pengujian belum terverifikasi. Periksa containerd dan ketersediaan image sebelum mengulang regresi lengkap. Tidak dilakukan reset, penghapusan volume atau pembersihan global.
 
+### Pemulihan Docker dan regresi pada `7075af5` · 28 Desember 2026
+
+Direktori `/var/lib/containerd` hilang saat layanan masih memegang metadata yang telah dihapus. Dengan nol container aktif, Docker dan socket dihentikan, containerd dimulai ulang, lalu socket dan Docker diaktifkan kembali. Sebelum dan sesudah restart, `docker volume inspect` menemukan kedua volume asli. Direktori data masing-masing memiliki inode, ukuran dan jumlah file yang sama.
+
+| Volume asli | Ukuran | File reguler | Pemeriksaan |
+|---|---:|---:|---|
+| `supabase_db_arus-qp-fresh` | 148 MiB | 2.233 | `PG_VERSION` bernilai 17 dan `global/pg_control` tersedia |
+| `supabase_storage_arus-qp-fresh` | 8 KiB | 0 | Direktori data tersedia |
+
+Setelah `docker pull` untuk 12 image Supabase yang diperlukan, `docker image ls`, `docker image inspect` dan pembacaan seluruh image melalui `docker image save` ke `/dev/null` berhasil. Tidak ada pemulihan ke volume asli atau perubahan pada cadangan di `~/docker-recovery`. Pemeriksaan ini tidak menguji pemulihan isi database lama.
+
+Salinan `git archive 7075af5` memakai Node.js 22.24.0, npm 10.9.11, Docker 29.1.3, Supabase CLI 3.8.0 dan Playwright 1.66.1. Cache npm offline tidak lengkap. Instalasi `npm ci --prefer-offline --no-audit --no-fund` dan validasi konfigurasi lulus. Stack baru dimulai dengan `supabase start --network-id arus-check-umfjs6wy` pada jaringan lokal yang mengikat port ke 127.0.0.1. Mount PostgreSQL dan Storage terverifikasi memakai volume baru `supabase_db_arus-check-umfjs6wy` dan `supabase_storage_arus-check-umfjs6wy`. PostgreSQL 17.12 memiliki tujuh migrasi dan nol akun sebelum tes. Build produksi lulus.
+
+**Regresi browser Docker · 09.24–09.31 WIB.** Dengan akun sintetis, Mailpit dan ledger privat, `CI=true ARUS_T13_EXTENDED=true npm run test:e2e -- --workers=1 --retries=0 --reporter=list,json` selesai dalam 7 menit 4,1 detik dengan kode keluar 0. Seluruh 98 pasangan ID spesifikasi dan proyek pada laporan JSON cocok dengan daftar awal. Setiap kasus berjalan sekali, termasuk lima kasus yang sebelumnya melewati batas waktu. Fase restart T14 terpisah dan tidak diulang pada putaran ini.
+
+| Proyek | Dijalankan | Lulus | Gagal | Terlewat | Retry |
+|---|---:|---:|---:|---:|---:|
+| Chromium | 50 | 50 | 0 | 0 | 0 |
+| Chromium teks 200% | 24 | 24 | 0 | 0 | 0 |
+| Firefox | 24 | 24 | 0 | 0 | 0 |
+| **Total** | **98** | **98** | **0** | **0** | **0** |
+
+Setelah tes, `docker stop` menghentikan 12 container stack uji baru dengan PostgreSQL terakhir. Kedua volume asli dan tiga volume baru (PostgreSQL, Storage dan Edge Runtime) tetap terdaftar. Container yang berhenti dan jaringan uji dipertahankan. Daftar 12 image masih terbaca. Jurnal Docker dan containerd sejak restart tidak menunjukkan `blob not found` atau `snapshotter.Usage failed`. Tidak ada prune, penghapusan volume atau reset database.
+
 **GitHub Actions · belum dapat diverifikasi.** `git remote` kosong. `gh auth status` tidak dapat dijalankan karena CLI tidak tersedia. Token GitHub di lingkungan dan identitas aktif pada agen SSH tidak terdeteksi. Tanpa tujuan repositori, status push SHA ini, keberadaan run dan hasil satu job `verify` belum diketahui. Workflow dipicu oleh `push` atau `pull_request`. Konfirmasi repositori dan akses baca, lalu cari run berdasarkan SHA penuh. Tunggu persetujuan sebelum push atau memicu workflow.
 
 **Langkah berikutnya.** Verifikasi Safari asli, perangkat fisik dan alur lengkap dengan pembaca layar. Tetapkan retensi, kebijakan privasi dan kontak pengelola sebelum menerima data peserta. Lihat [panduan regresi](README.md#regresi-beta-terbatas).
